@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  chaos-core:
+    build: ./chaos-core
+    ports:
+      - "8086:8086"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - chaos-db
+    volumes:
+      - ~/.kube/config:/root/.kube/config:ro
+  
+  chaos-dashboard:
+    build: ./chaos-dashboard
+    ports:
+      - "3001:3001"
+    depends_on:
+      - chaos-core
+    environment:
+      - CHAOS_CORE_URL=http://chaos-core:8086
+  
+  chaos-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: chaos_db
+      POSTGRES_USER: chaos_user
+      POSTGRES_PASSWORD: chaos_password
+    ports:
+      - "5437:5432"
+    volumes:
+      - chaos_data:/var/lib/postgresql/data
+
+volumes:
+  chaos_data:

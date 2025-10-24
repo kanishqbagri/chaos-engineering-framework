@@ -1,0 +1,43 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: chaos-core
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/chaos_db
+    username: chaos_user
+    password: chaos_password
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+chaos:
+  litmus:
+    namespace: litmus
+    experiments:
+      pod-failure:
+        enabled: true
+        duration: 60s
+      network-latency:
+        enabled: true
+        duration: 30s
+      node-failure:
+        enabled: false
+        duration: 120s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
